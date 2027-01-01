@@ -57,40 +57,41 @@ They belong to **different stages of the same project**, not two vector database
 
 The original Python pipeline combines Qdrant and BM25S results with **RRF**. For the serverless deployment, the existing 1,985 Gemini document vectors were migrated to Vectorize; their corresponding text and metadata were loaded into D1. **The public demo does not query Qdrant.**
 
-## Evaluation and observed results
+## Retrieval evaluation
 
-The **RAG-120** evaluation set has **120 questions**: **80 development** and **40 held-out**. The project owner's 120-question retrieval run recorded **96.6% Hit@10 and 0.64 MRR**. These are retrieval-ranking metrics, not generated-answer accuracy or faithfulness.
+The benchmark has **120 questions**: 108 with an answer in the policies and 12 deliberately without one. 40 of the 120 were held out and not used for tuning. Scores use the 108 answerable questions, because the other 12 have no correct passage to find.
 
-| Check | Recorded result | What it establishes |
-| --- | --- | --- |
-| Development retrieval checkpoints | **80 / 80** | Saved rankings exist for all development questions |
-| Saved Groq development answers | **80 / 80** | Answer records and mechanical citation-reference validation completed |
-| Provisional source-anchor Hit@5 | **53 / 72 = 73.6%** | Source-text anchor diagnostic on answerable development questions; **not independently verified retrieval accuracy** |
-| 120-question retrieval benchmark | **96.6% Hit@10; 0.64 MRR** | Reported retrieval run across the 120-question RAG-120 dataset; these metrics do not measure answer correctness |
-| Human factual/faithfulness reviews | **0 completed** | No defensible factual accuracy or faithfulness percentage yet |
-| Python automated tests | **345 passed** | Latest recorded local test run (November 22, 2026); see the [GitHub Actions run](https://github.com/raviteja-k-01/My-Projects/actions/runs/45036188759) |
-| Cloudflare Worker tests | **26 passed** | Latest recorded Worker test run |
-| Public-demo query latency | **3.25 s** | One observed end-to-end policy-query response; **not an average** |
+| Metric | Hybrid search | BM25 only |
+| --- | ---: | ---: |
+| **Hit@10** (correct passage in the top 10) | **93.5%** (101/108) | 76.9% (83/108) |
+| Hit@5 | 87.0% | 68.5% |
+| Hit@1 | 59.3% | 41.7% |
+| **MRR@10** | **0.70** | 0.52 |
+| Hit@10, held-out questions only | 97.2% (35/36) | 80.6% (29/36) |
 
-### Separate historical 30-question hybrid retrieval result
+With 108 questions, the 95% confidence interval for hybrid Hit@10 is 87% to 97%.
 
-The repository also retains an earlier, separate **30-question** gold set in data/evaluation/gold_questions.jsonl and its ranking output in data/evaluation/hybrid_retrieval_results.jsonl. Recalculating the committed per-question records gives:
+Recalculate the hybrid scores from the committed files, with no API keys:
 
-| Metric | Result |
-| --- | ---: |
-| Questions in the set | 30 |
-| Retrieval-evaluable questions | 29 |
-| Skipped questions | 1 (no expected retrieval chunks) |
-| Hit@10 | **28 / 29 = 96.6%** |
-| MRR | **0.6402** |
+~~~bash
+python -m scripts.score_rag120
+~~~
 
-These are **historical retrieval-ranking metrics for the 30-question set**, calculated against the expected_chunk_ids recorded in that set. They are **not results for RAG-120**, do not measure generated-answer correctness or faithfulness, and are not a benchmark of the Cloudflare deployment. The reference chunk labels should not be confused with independently completed human answer-quality reviews.
+**What the numbers cover**
 
-The RAG-120 retrieval result, its source-anchor diagnostic, and the historical 30-question ranking result are three distinct records. The 30-question results below are not the source of the 120-question result. The per-question RAG-120 retrieval output used for the 96.6% / 0.64 aggregate is not currently committed, so readers cannot independently recalculate that aggregate from the public repository.
+- They measure the **Python pipeline** (Gemini embeddings, BM25S, RRF), not the Cloudflare demo.
+- They measure whether the right passage was found, not whether the generated answer was correct. No human review of answer correctness has been completed.
+- Questions that need several facts are the main weakness: every needed fact reached the top 10 in 7 of 21 cases.
 
-The saved RAG-120 development answers and retrieval checkpoints were evaluated against the **original Python implementation**. They are not a separate 80-query performance benchmark of the Cloudflare deployment. Mechanical citation validity is not the same as claim-level citation correctness or answer faithfulness.
+Method, files and known misses: [RAG-120 benchmark](docs/BENCHMARK_120.md). An earlier [30-question set](data/evaluation/gold_questions.jsonl) is kept for reference; it scored 28/29 Hit@10 and 0.64 MRR.
 
-See [RAG-120 evaluation methodology](docs/BENCHMARK_120.md), [answer replay/review](docs/BENCHMARK_120_ANSWER_REPLAY.md), and the [engineering reliability review](docs/RELIABILITY_REVIEW_20261119.md).
+### Other checks
+
+| Check | Result |
+| --- | --- |
+| Python automated tests | 347 passed locally, January 1, 2027 |
+| Cloudflare Worker tests | 26 passed |
+| Public demo response time | 3.25 s for one observed question, not an average |
 
 ## Repository scope
 
@@ -105,7 +106,7 @@ This directory contains the **original Python RAG application**, ingestion and r
 | src/evaluation/, scripts/, tests/ | Benchmark utilities, reproducibility checks, tests |
 | compose.yaml, Dockerfile.api, Dockerfile.ui | Local containerized setup |
 
-**Source availability:** The live Cloudflare Worker is deployed separately; its runtime source is **not yet committed to this repository**. The local Python code in this directory is not the source used by the public Cloudflare endpoint. The links under docs/ chiefly describe the local implementation and its historical experiments.
+**Source availability:** The live Cloudflare Worker is deployed separately; its runtime source is **not yet committed to this repository**. The local Python code in this directory is not the source used by the public Cloudflare endpoint. The pages under docs/ describe the local implementation.
 
 ## Run the original Python version locally
 
@@ -144,7 +145,7 @@ Open http://localhost:8501. Local Docker Compose instructions are in [LOCAL_CONT
 ## Limitations and security
 
 - The corpus is synthetic; this is **not** an operational policy-advice service.
-- Retrieved passages can be incomplete or irrelevant, and a syntactically valid citation can still accompany an unsupported claim. Human answer-quality review is unfinished.
-- The 73.6% source-anchor diagnostic is **provisional** and is not Recall@K or answer accuracy. The recorded RAG-120 Hit@10/MRR values measure retrieval ranking only; they do not establish answer faithfulness. Human factual/faithfulness review remains incomplete.
+- Retrieved passages can be incomplete, and a valid citation can still accompany an unsupported claim.
+- The retrieval scores do not establish answer correctness, which has not been reviewed.
 - API quotas and provider availability can affect live responses. Neither a health check nor passing offline tests guarantees live answer quality.
 - Never commit .env files, API keys, corpus/vector backups, private evaluation checkpoints, or sensitive deployment settings.
