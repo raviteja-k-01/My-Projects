@@ -1,0 +1,11 @@
+{
+  "name": "enterprise-rag-assistant-v1",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-11-22",
+  "services": [
+    {
+      "binding": "RAG_SERVICE",
+      "service": "enterprise-rag-v1-demo"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "enterprise-rag-v1-demo",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-22",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "enterprise-rag-v1-db",
+      "database_id": "360b1f42-6168-4dc2-a64f-7692a4f9d408"
+    }
+  ],
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "enterprise-rag-v1"
+    }
+  ],
+  "vars": {
+    "GROQ_MODEL": "openai/gpt-oss-120b",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGM-yP49S5giCKdh"
+  }
+}
