@@ -1,0 +1,11 @@
+{
+  "name": "enterprise-rag-cloudflare-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "npx --yes wrangler@4.166.0 dev --remote",
+    "deploy": "npx --yes wrangler@4.166.0 deploy"
+  }
+}

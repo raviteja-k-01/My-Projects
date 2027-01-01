@@ -54,7 +54,7 @@ If the evidence is too weak or a citation is invalid, the assistant returns a fa
 | Answer generation | Gemini or Groq | Groq `openai/gpt-oss-120b` |
 | API and interface | FastAPI and Streamlit | Cloudflare Workers and Pages |
 | Abuse protection | Request rate limit | Cloudflare Turnstile and a question limit per session |
-| Source code | This folder | Not in this repository |
+| Source code | `src/` | [`cloudflare-worker/`](cloudflare-worker/) |
 
 Both use the same 1,985 passages. The Python application is the one that was benchmarked.
 
@@ -107,6 +107,13 @@ python -m pytest -q
 
 The tests need no API keys. GitHub Actions runs them, then rebuilds the passages and keyword index from the PDFs. One test fails if the published benchmark scores stop matching the evaluation files.
 
+The live demo has 26 separate offline tests, which need Node.js 22:
+
+```bash
+cd cloudflare-worker
+npm test
+```
+
 ## Project structure
 
 | Path | Contents |
@@ -118,6 +125,7 @@ The tests need no API keys. GitHub Actions runs them, then rebuilds the passages
 | `src/evaluation/`, `scripts/` | Benchmark, index building and validation tools |
 | `data/raw/`, `data/evaluation/` | Policy PDFs, benchmark questions, answer key and results |
 | `tests/` | Automated tests |
+| `cloudflare-worker/` | Live demo: Worker, web page and its own tests |
 
 ## Limitations
 
