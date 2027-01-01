@@ -51,7 +51,7 @@ The test set contains 504 No and 307 Yes customers. ROC-AUC uses churn probabili
 
 ![Held-out confusion matrix](reports/confusion_matrix.png)
 
-Earlier results used a split containing repeated customers across training and test data and preprocessing fitted before splitting. They are not comparable evidence of performance on unseen customers. The original report also mixed No-class precision with Yes-class recall. Those claims have been replaced; the original files remain available on `backup/customer-churn-original-20261115`.
+Earlier results used a split containing repeated customers across training and test data and preprocessing fitted before splitting. They are not comparable evidence of performance on unseen customers. The original report also mixed No-class precision with Yes-class recall. Those claims have been replaced; the original files remain available in the repository history.
 
 ## Installation and execution
 
