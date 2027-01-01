@@ -3,9 +3,8 @@
 Status: development branch; this file is a design and implementation status
 record, **not** proof of production readiness.
 
-The latest local verification and quota blocker are recorded in
-[Engineering status](ENGINEERING_STATUS.md). New answer-evaluation captures
-persist retrieval before generation and resume using that checkpoint.
+Retrieval results are in the [RAG-120 benchmark](BENCHMARK_120.md). New
+answer-evaluation captures persist retrieval before generation and resume using that checkpoint.
 
 ## 1. Immutable corpus, offline build, and online serving
 

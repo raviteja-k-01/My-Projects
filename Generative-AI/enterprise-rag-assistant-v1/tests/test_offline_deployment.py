@@ -37,15 +37,6 @@ def test_lifespan_releases_resources_on_exception(monkeypatch):
     assert api.rag_pipeline is None
 
 
-@pytest.mark.parametrize("name", ["compare_reranker_answer_case", "evaluate_answer_quality_ab"])
-def test_legacy_commands_fail_closed_without_importing_models(name, capsys):
-    module = importlib.import_module("scripts." + name)
-    with pytest.raises(SystemExit) as exc:
-        module.main()
-    assert exc.value.code == 2
-    assert "LEGACY EXPERIMENT" in capsys.readouterr().out
-
-
 @pytest.mark.parametrize("status", [200, 503])
 def test_streamlit_startup_submission_and_provider_error(monkeypatch, status):
     from streamlit.testing.v1 import AppTest

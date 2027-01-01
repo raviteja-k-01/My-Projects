@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, redirect, session
 from database.tables import create_tables
 from database.register import Register
@@ -10,7 +11,7 @@ import data as d
 from exception import *
 
 app = Flask(__name__)
-app.secret_key = "your_secret_key"
+app.secret_key = os.environ["ATM_SECRET_KEY"]
 
 # Create DB tables at start
 create_tables()
